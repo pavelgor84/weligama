@@ -1,57 +1,161 @@
-.footer {
-    background-color: #f8f9fa;
-    padding: 20px 0;
-    border-top: 1px solid #e7e7e7;
-    font-weight: 400;
-    font-size: smaller;
-    color: rgb(44, 44, 48);
+/* Site header + footer for the property info page.
+
+   Layout values ported from /home/kali/Downloads/Weligama_info_page/index.html:
+   .skip-link / .site-header / .header-inner / .logo / .main-nav / .nav-link /
+   .nav-signup and .site-footer / .footer-grid / .footer-col / .footer-label /
+   .copyright. Breakpoints kept at the reference's 720px. */
+
+.skipLink {
+    position: absolute;
+    left: 16px;
+    top: -56px;
+    z-index: 200;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: 600;
 }
 
-.footerContainer {
+.skipLink:focus {
+    top: 16px;
+}
+
+.siteHeader {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--hairline);
+}
+
+.headerInner {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 15px;
+    padding: 0 24px;
+    height: 80px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px;
 }
 
-.footerSection {
-    flex: 1;
-    min-width: 200px;
-    margin-bottom: 20px;
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+    white-space: nowrap;
 }
 
-.footerSection h4 {
-    margin-bottom: 15px;
+.mainNav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.footerSection ul {
-    list-style: none;
-    padding: 0;
+.navLink {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 500;
+    transition: background-color 150ms ease-out;
 }
 
-.footerSection a {
-    color: #007bff;
-    text-decoration: none;
+.navLink:hover {
+    background: var(--surface);
 }
 
-.footerSection a:hover {
+.navSignup {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    transition: background-color 150ms ease-out;
+}
+
+.navSignup:hover {
+    background: var(--surface);
+}
+
+.siteFooter {
+    margin-top: 64px;
+    background: var(--surface);
+    border-top: 1px solid var(--hairline);
+}
+
+.footerInner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.footerGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    padding-top: 48px;
+    padding-bottom: 24px;
+}
+
+.footerLabel {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.footerText {
+    font-size: 16px;
+    line-height: 1.6;
+    opacity: 0.8;
+}
+
+.footerText a:hover {
+    color: var(--accent);
+    opacity: 1;
     text-decoration: underline;
 }
 
 .socialLinks {
+    list-style: none;
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    opacity: 0.8;
 }
 
-.footerBottom {
-    background-color: #e9ecef;
-    padding: 10px 0;
-    text-align: center;
+.socialLinks a:hover {
+    color: var(--accent);
+    opacity: 1;
+    text-decoration: underline;
 }
 
-.footerBottom p {
-    margin: 0;
+.copyright {
+    padding-bottom: 48px;
+    font-size: 16px;
+    opacity: 0.64;
+}
+
+@media (max-width: 720px) {
+    .headerInner {
+        height: 64px;
+    }
+
+    .navLink {
+        display: none;
+    }
+
+    .footerGrid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 32px;
+    }
+
+    .copyright {
+        padding-bottom: 32px;
+    }
 }

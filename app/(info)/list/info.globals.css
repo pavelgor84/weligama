@@ -1,0 +1,61 @@
+/* Design tokens + base styles for the property info page (/list).
+
+   The (info) route group owns its own root layout, so the app-wide
+   app/globals.css is NOT loaded here — these rules take its place for
+   this route only.
+
+   Tokens, font stack, resets and focus ring are copied verbatim from the
+   reference design /home/kali/Downloads/Weligama_info_page/index.html
+   (its <style> block: :root, *, body, img, a, button, :focus-visible). */
+
+:root {
+  --canvas: #ffffff;
+  --ink: #222222;
+  --accent: #ff385c;
+  --surface: #fff7f8;
+  --hairline: #dddddd;
+  --border-pink: #ffe3e8;
+  --radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--canvas);
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
