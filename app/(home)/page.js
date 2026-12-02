@@ -43,16 +43,38 @@ export default function Home() {
     })
     setNav(coords)
   }
-  function handleLeave(e) {
-    setId(false)
-    setScrollTo('') //prevent pass targetId to houseMenu for preventing clear selection
-
+  // Hovering a card only sets a transient highlight — it must never clear the
+  // sticky selection made by clicking a marker.
+  function handleCardLeave() {
+    setHoverId('')
   }
 
-  function handleOver(property_id) { // handle marker for the map
-    setId(property_id)
-    setScrollTo('') //prevent pass targetId to houseMenu for preventing clear selection
+  function handleCardOver(property_id) {
+    setHoverId(property_id)
+  }
 
+  // Marker click: make the selection sticky AND scroll the house list to it.
+  function handleMarkerSelect(property_id) {
+    setSelectedId(property_id)
+    setHoverId('')
+    requestListScroll(property_id)
+  }
+
+  // Ask HousesMenu to scroll to `property_id`. The nonce re-triggers the scroll
+  // even when the target id is unchanged (plain state would be a no-op), which
+  // is what lets the list be pulled back to the selected card after a manual
+  // scroll.
+  function requestListScroll(property_id) {
+    setScrollTo(property_id)
+    setScrollNonce((n) => n + 1)
+  }
+
+  // Pointer moved from the cards onto the map: drop the transient card hover and
+  // bring the list back to the marker-clicked card, even if the user scrolled
+  // the list away manually.
+  function handleMapEnter() {
+    setHoverId('')
+    if (selectedId) requestListScroll(selectedId)
   }
 
   const [asset, setAsset] = useState([])
@@ -61,13 +83,18 @@ export default function Home() {
     positions: [],
     currentPoint: ''
   })
-  const [id, setId] = useState('')
-  console.log('id', id)
+  // Sticky selection: set by clicking a marker, survives card hover.
+  const [selectedId, setSelectedId] = useState('')
+  // Transient highlight: set while the pointer is over a house card.
+  const [hoverId, setHoverId] = useState('')
   const [popup, setPopup] = useState('')
 
   const [changePoints, setchangePoints] = useState('')
 
   const [scrollTo, setScrollTo] = useState('')
+  // Increments on every scroll request, so HousesMenu can re-scroll to an
+  // already-selected card.
+  const [scrollNonce, setScrollNonce] = useState(0)
 
   const { currency, formatPrice } = useCurrency()
   const { maxPrice, selectedAmenities } = useFilter()
@@ -164,14 +191,15 @@ export default function Home() {
   // Memoized value context
   const contextValue = useMemo(() => ({
     scrollTo,
+    scrollNonce,
     setScrollTo,
     viewportBounds
-  }), [scrollTo, viewportBounds]);
+  }), [scrollTo, scrollNonce, viewportBounds]);
 
 
 
   const scrollToElement = (id) => {
-    setScrollTo(id);
+    requestListScroll(id);
   };
 
   function handleViewportReady(bounds) {
@@ -404,15 +432,16 @@ export default function Home() {
           {changePoints && typeof changePoints === 'object' ? (
             <HousesMenu 
               cards={changePoints} 
-              handleOver={handleOver} 
-              handleLeave={handleLeave}
+              activeId={hoverId || selectedId}
+              handleOver={handleCardOver} 
+              handleLeave={handleCardLeave}
             />
           ) : <div className={styles.loader} />}
         </div>
         <div className={styles.right_block}>
           <div className={styles.map_place}>
-            <div className={styles.block}>
-              <Map clearId={setId} setchangePoints={setchangePoints} centerZoom={nav.currentPoint} coords={marks} pointId={id} scroll_to={scrollToElement} html_popup={popup} onViewportReady={handleViewportReady} />
+            <div className={styles.block} onMouseEnter={handleMapEnter}>
+              <Map onMarkerSelect={handleMarkerSelect} setchangePoints={setchangePoints} centerZoom={nav.currentPoint} coords={marks} pointId={hoverId || selectedId} scroll_to={scrollToElement} html_popup={popup} onViewportReady={handleViewportReady} />
             </div>
 
           </div>

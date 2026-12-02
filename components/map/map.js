@@ -13,7 +13,7 @@ import Marker from '../marks/marker';
 
 
 
-export default function Map({ clearId, centerZoom, coords, pointId, scroll_to, html_popup, setchangePoints, onViewportReady }) {
+export default function Map({ onMarkerSelect, centerZoom, coords, pointId, scroll_to, html_popup, setchangePoints, onViewportReady }) {
     // Memoize FeatureCollection so it keeps a stable reference when coords haven't changed.
     const geo = useMemo(
         () => ({ "type": "FeatureCollection", features: coords }),
@@ -434,7 +434,7 @@ export default function Map({ clearId, centerZoom, coords, pointId, scroll_to, h
                         feature={feature}
                         viewport={true} //if marker in current viewport then show it
                         selected={pointId}
-                        onSelect={clearId}
+                        onSelect={onMarkerSelect}
                     />)
                 }
                 else {

@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react"
 import * as maptilersdk from '@maptiler/sdk';
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import { createPortal } from "react-dom";
-import { useMapContext } from "@/app/context/MapContext";
 import { useCurrency } from "@/app/context/CurrencyContext";
 import styles from "./marker.module.css";
 
@@ -15,7 +14,6 @@ const Marker = ({ map, feature, viewport, selected, onSelect }) => {
     const markerRef = useRef()
     const contentRef = useRef(document.createElement("div"));
 
-    const { setScrollTo } = useMapContext()
     const { formatPrice } = useCurrency()
 
     useEffect(() => {
@@ -34,7 +32,6 @@ const Marker = ({ map, feature, viewport, selected, onSelect }) => {
                 {createPortal(
                     <div
                         className={styles.pill}
-                        onMouseEnter={() => setScrollTo(properties.home_id)}
                         onClick={() => onSelect && onSelect(properties.home_id)}
                         style={{
                             display: "inline-block",

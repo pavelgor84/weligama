@@ -1,0 +1,5 @@
+# .cbmignore — paths excluded from codebase-memory indexing.
+# Syntax is gitignore-compatible; only the repo root file is read.
+
+# Implementation plans / docs — keep the knowledge graph code-only.
+.hermes/plans/*.md

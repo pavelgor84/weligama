@@ -35,7 +35,19 @@
 }
 
 .card_container_selected .btn {
-  background-color: #49735A;
+  background-color: #0b0b0d;
+  color: #fff;
+}
+
+/* Keep the highlighted button black on interaction — without these, the generic
+   .btn:hover / .btn:active rules would turn it light grey with white text. */
+.card_container_selected .btn:hover {
+  background-color: #26262b;
+  color: #fff;
+}
+
+.card_container_selected .btn:active {
+  background-color: #000;
   color: #fff;
 }
 
@@ -65,51 +77,64 @@
 /* The shared slider css sets its own radius for the old layout — inherit ours.
    z-index: auto removes .swiper's stacking context (swiper.css gives it z-index: 1),
    otherwise the arrows' z-index: 5 is trapped inside it and can never rise above
-   .card_content (z-index: 2) — clicks on the arrows would hit the card link. */
+   .card_content (z-index: 3) — clicks on the arrows would hit the card link. */
 .card_media :global(.swiper) {
   border-radius: inherit;
   z-index: auto;
 }
 
 /* Slider arrows must stay on top of the clickable overlay and never be
-   covered by it (z-index above .card_content, which is z-index: 2). */
+   covered by it (z-index above .card_content, which is z-index: 3). */
 .card_media :global(.swiper-button-next),
 .card_media :global(.swiper-button-prev) {
   z-index: 5;
 }
 
-/* Legibility scrim, sitting between the photo and the content */
+/* Darkening scrim for guaranteed text legibility on any photo. Separate from
+   .glass (which only blurs): this layer just darkens the lower part of the
+   media, above the blur but below the content. */
 .scrim {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background: linear-gradient(
     180deg,
-    rgba(8, 10, 14, 0) 45%,
-    rgba(8, 10, 14, 0.06) 65%,
-    rgba(8, 10, 14, 0.12) 85%,
-    rgba(6, 8, 11, 0.18) 100%
+    rgba(8, 10, 14, 0) 38%,
+    rgba(8, 10, 14, 0.28) 58%,
+    rgba(6, 8, 11, 0.56) 82%,
+    rgba(6, 8, 11, 0.72) 100%
   );
   pointer-events: none;
 }
 
-/* Frosted-glass panel behind the bottom half of the media — design
-   copied from /home/kali/Downloads/card/index.html. Same z-index as .scrim;
-   DOM order puts the scrim on top of it. The mask fades the glass in from
-   the 50% mark so only the lower half is frosted. */
+/* Frosted-glass panel (blur only) behind the media — design copied from
+   /home/kali/Downloads/card/index.html. No border / hairline highlight:
+   those read as a visible seam over photos. The mask keeps the top ~40% of
+   the photo fully sharp and ramps the blur up toward the title (≈55–65%). */
 .glass {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  background: rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.30);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40);
+  /* Subtle dark tint instead of white, so the glass never washes out contrast */
+  background: rgba(10, 12, 16, 0.14);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
   pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent 0%, transparent 50%, black 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 50%, black 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 38%,
+    rgba(0, 0, 0, 0.6) 52%,
+    black 66%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 38%,
+    rgba(0, 0, 0, 0.6) 52%,
+    black 66%
+  );
 }
 
 /* ---------- Content over the slider ---------- */
@@ -117,7 +142,7 @@
 .card_content {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -237,7 +262,7 @@
   font-size: 11px;
   font-weight: 400;
   letter-spacing: -0.005em;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .btn {

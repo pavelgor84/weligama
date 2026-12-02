@@ -14,15 +14,14 @@ import { useCurrency } from '@/app/context/CurrencyContext'
 import { formatAddress } from '@/components/shared/addressDisplay'
 
 
-export default function HousesMenu({ cards, handleOver, handleLeave }) {
+export default function HousesMenu({ cards, activeId, handleOver, handleLeave }) {
 
     const [card, setCard] = useState([])
 
     const itemRef = useRef([]);
-    const selectedRef = useRef('');
     const prevStayIdsRef = useRef([]); // track stay IDs to skip redundant API calls (Issue #3)
 
-    const { scrollTo } = useMapContext()
+    const { scrollTo, scrollNonce } = useMapContext()
     const { formatPrice } = useCurrency()
 
     useEffect(() => {
@@ -33,27 +32,24 @@ export default function HousesMenu({ cards, handleOver, handleLeave }) {
     }, [cards]);
 
 
+    // Scrolling is driven ONLY by explicit scroll requests from page.js (marker
+    // clicks, and returning to the map after a manual scroll). `scrollNonce`
+    // makes a repeat request for the same card scroll again.
+    // The highlighted card itself is derived from `activeId` in render below, so
+    // hovering a card can never overwrite the selection made by clicking a marker.
     useEffect(() => {
-        console.log("scroll to", scrollTo)
-        if (scrollTo && itemRef.current.length > 0) { //check for scrollTo, check for all refs for handle selection in menu
-            if (scrollTo !== selectedRef.current) {
-                itemRef.current.forEach((item) => {
-                    if (item.id === scrollTo) {
-                        item.className = styles.card_container_selected //apply selected style to menu element
-                        // Mobile: the cards sit in a horizontal strip over the map, so
-                        // centre the card sideways; desktop keeps centring it in the list.
-                        const isMobile = window.innerWidth <= 768
-                        item.scrollIntoView(
-                            isMobile
-                                ? { block: 'nearest', inline: 'center', behavior: 'smooth' }
-                                : { block: 'center', behavior: 'smooth' }
-                        );
-                        selectedRef.current = scrollTo
-                    }
-                })
-            }
-        }
-    }, [scrollTo])
+        if (!scrollTo || !itemRef.current.length) return
+        const item = itemRef.current.find((el) => el.id === scrollTo)
+        if (!item) return
+        // Mobile: the cards sit in a horizontal strip over the map, so
+        // centre the card sideways; desktop keeps centring it in the list.
+        const isMobile = window.innerWidth <= 768
+        item.scrollIntoView(
+            isMobile
+                ? { block: 'nearest', inline: 'center', behavior: 'smooth' }
+                : { block: 'center', behavior: 'smooth' }
+        );
+    }, [scrollTo, scrollNonce])
 
 
 
@@ -63,18 +59,8 @@ export default function HousesMenu({ cards, handleOver, handleLeave }) {
         }
     };
 
-    function hov(element) {// cear selection in menu if we pointed to another element
-
-        if (!itemRef.current.length) return;
-        
-        const targetId = element.currentTarget.id;
-        itemRef.current.forEach((item) => {
-            if (item.id === targetId && item.className !== styles.card_container_selected) {
-                item.className = styles.card_container // remove current selection if we pointed to other element
-                selectedRef.current = element.currentTarget.id
-            }
-        })
-        handleOver(element.currentTarget.id)// call update mark on the map for remove.
+    function hov(element) { // transiently highlight the card (and its marker) under the pointer
+        handleOver(element.currentTarget.id)
     }
     
     function touchEnd() {
@@ -126,7 +112,7 @@ export default function HousesMenu({ cards, handleOver, handleLeave }) {
 
     const menu = card ? card.map((prop, index) => {
         return (
-            <div className={prop._id === scrollTo ? styles.card_container_selected : styles.card_container} key={prop._id} id={prop._id} onTouchStart={hov} onMouseEnter={hov} onMouseLeave={handleLeave} ref={addToRefs} >
+            <div className={prop._id === activeId ? styles.card_container_selected : styles.card_container} key={prop._id} id={prop._id} onTouchStart={hov} onMouseEnter={hov} onMouseLeave={handleLeave} ref={addToRefs} >
                 <Link href={{
                     pathname: "/list",
                     query: {
